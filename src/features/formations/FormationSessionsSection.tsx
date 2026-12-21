@@ -17,6 +17,7 @@ import {
   formatFormationSessionLabel,
   isGeneratedSessionLabel,
 } from "@/lib/inscription-status";
+import { openFormationSessions } from "@/lib/open-formation-sessions";
 import type { FormationSessionView } from "@/lib/places";
 import { cn } from "@/lib/utils";
 import { ChevronDown, ChevronUp } from "lucide-react";
@@ -34,7 +35,7 @@ export function FormationSessionsSection({
   paymentEnabled,
   sessions,
 }: FormationSessionsSectionProps) {
-  const activeSessions = sessions.filter((s) => s.active);
+  const activeSessions = openFormationSessions(sessions);
 
   return (
     <section id="sessions" className="scroll-mt-28">

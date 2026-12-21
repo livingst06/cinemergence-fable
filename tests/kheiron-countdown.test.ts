@@ -10,11 +10,15 @@ import {
 
 const START = "2026-11-28T09:00:00+01:00";
 
-function landingHtml(nowIso: string) {
+function landingHtml(
+  nowIso: string,
+  openSessions: { id: string; label: string }[] = [],
+) {
   return renderToStaticMarkup(
     createElement(KheironLanding, {
       offer: { phase: "standard", paymentLink: "https://buy.stripe.com/test", paidCount: 5 },
       nowIso,
+      openSessions,
     }),
   );
 }
@@ -55,5 +59,34 @@ describe("landing Kheiron, délai avant le stage", () => {
     expect(html).not.toContain("Début dans");
     expect(html).not.toContain("Début du stage dans");
     expect(html).toContain("Session unique");
+  });
+
+  it("affiche le bouton sessions s'il reste une session ouverte", () => {
+    const html = landingHtml("2026-11-20T09:00:00+01:00", [
+      { id: "28", label: "Session du 28 novembre au 6 décembre 2026" },
+    ]);
+    expect(html).toContain("Voir toutes les sessions");
+    expect(html).toContain("Session du 28 novembre au 6 décembre 2026");
+    expect(html).not.toContain("Aucune session ouverte pour le moment.");
+  });
+
+  it("annonce qu'aucune session n'est ouverte s'il n'en reste plus", () => {
+    const html = landingHtml("2026-12-21T09:57:00+01:00");
+    expect(html).toContain("Aucune session ouverte pour le moment.");
+    expect(html).not.toContain("Voir toutes les sessions");
+  });
+
+  it("garde le badge des dates tant qu'une session est ouverte", () => {
+    const html = landingHtml("2026-11-20T09:00:00+01:00", [
+      { id: "28", label: "Session du 28 novembre au 6 décembre 2026" },
+    ]);
+    expect(html).toContain("28–29 nov.");
+    expect(html).toContain("5–6 déc.");
+  });
+
+  it("retire le badge des dates une fois les sessions terminées", () => {
+    const html = landingHtml("2026-12-21T09:57:00+01:00");
+    expect(html).not.toContain("28–29 nov.");
+    expect(html).not.toContain("5–6 déc.");
   });
 });

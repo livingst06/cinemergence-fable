@@ -85,12 +85,12 @@ export function AdminGalleryDialog({
 
   return (
     <div
-      className="fixed inset-0 z-[100000] flex items-start justify-center overflow-y-auto bg-noir/70 p-4 backdrop-blur-sm sm:items-center"
+      className="fixed inset-0 z-[100000] flex items-center justify-center bg-noir/70 px-4 py-8 backdrop-blur-sm sm:px-6 sm:py-10"
       role="dialog"
       aria-modal="true"
       aria-labelledby="gallery-editor-title"
     >
-      <div className="my-8 w-full max-w-lg rounded-2xl border border-border bg-noir-secondary p-6 shadow-2xl sm:p-8">
+      <div className="max-h-[calc(100dvh-4rem)] w-full max-w-lg overflow-y-auto rounded-2xl border border-border bg-noir-secondary p-6 shadow-2xl [scrollbar-width:none] sm:max-h-[calc(100dvh-5rem)] sm:p-8 [&::-webkit-scrollbar]:hidden">
         <h2 id="gallery-editor-title" className="font-heading text-3xl text-cream">
           Nouvelle interview
         </h2>

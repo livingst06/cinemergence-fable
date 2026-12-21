@@ -24,7 +24,7 @@ export function AdminDeleteConfirmDialog({
 
   return (
     <div
-      className="fixed inset-0 z-[100000] flex items-center justify-center bg-noir/70 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[100000] flex items-center justify-center bg-noir/70 px-4 py-8 backdrop-blur-sm sm:px-6 sm:py-10"
       role="dialog"
       aria-modal="true"
       aria-labelledby="delete-confirm-title"

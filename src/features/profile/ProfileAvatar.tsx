@@ -67,7 +67,7 @@ export function ProfileAvatar({ currentKey, name }: ProfileAvatarProps) {
       >
         <Dialog.Portal>
           <Dialog.Backdrop className="fixed inset-0 z-[100010] bg-noir-deep/90 backdrop-blur-sm" />
-          <Dialog.Popup className="fixed top-1/2 left-1/2 z-[100011] w-[min(100%-2rem,42rem)] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-border bg-noir-secondary p-6 shadow-2xl outline-none">
+          <Dialog.Popup className="fixed top-1/2 left-1/2 z-[100011] max-h-[calc(100dvh-4rem)] w-[min(100%-2rem,42rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-border bg-noir-secondary p-6 shadow-2xl outline-none [scrollbar-width:none] sm:max-h-[calc(100dvh-5rem)] [&::-webkit-scrollbar]:hidden">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <Dialog.Title className="font-heading text-2xl text-cream">

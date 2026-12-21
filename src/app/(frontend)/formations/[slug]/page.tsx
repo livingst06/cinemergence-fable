@@ -28,6 +28,7 @@ import {
 import { canonicalFormationSlug, formationPath } from "@/lib/defaults";
 import { splitDuree } from "@/lib/formation-format";
 import { formatFormationSessionLabel } from "@/lib/inscription-status";
+import { openFormationSessions } from "@/lib/open-formation-sessions";
 import { ensurePayloadUserForClerk } from "@/lib/ensure-payload-user";
 import {
   listSessionsForFormation,
@@ -109,7 +110,7 @@ export default async function FormationDetailPage({ params }: Props) {
     }
   }
 
-  const activeSessions = sessions.filter((s) => s.active);
+  const activeSessions = openFormationSessions(sessions);
   const nextSession = activeSessions.find(
     (s) => s.placesRestantes == null || s.placesRestantes > 0,
   ) ?? activeSessions[0];
@@ -178,26 +179,30 @@ export default async function FormationDetailPage({ params }: Props) {
           </div>
 
           <div className="mt-8 flex w-full max-w-2xl flex-col items-start gap-3">
-            {nextSessionLabel ? (
-              <p className="text-sm text-muted-text">
-                Prochaine session :{" "}
-                <span className="font-medium text-cream">{nextSessionLabel}</span>
-                {activeSessions.length > 1
-                  ? ` · ${activeSessions.length} sessions`
-                  : null}
-              </p>
+            {activeSessions.length > 0 ? (
+              <>
+                {nextSessionLabel ? (
+                  <p className="text-sm text-muted-text">
+                    Prochaine session :{" "}
+                    <span className="font-medium text-cream">{nextSessionLabel}</span>
+                    {activeSessions.length > 1
+                      ? ` · ${activeSessions.length} sessions`
+                      : null}
+                  </p>
+                ) : null}
+                <ButtonLink
+                  href="#sessions"
+                  size="lg"
+                  className="btn-convert min-w-[14rem] px-8"
+                >
+                  Voir toutes les sessions
+                </ButtonLink>
+              </>
             ) : (
               <p className="text-sm text-muted-text">
                 Aucune session ouverte pour le moment.
               </p>
             )}
-            <ButtonLink
-              href="#sessions"
-              size="lg"
-              className="btn-convert min-w-[14rem] px-8"
-            >
-              Voir toutes les sessions
-            </ButtonLink>
             <ButtonLink
               href={`/contact?formation=${formation.slug}&type=inscription`}
               variant="link"

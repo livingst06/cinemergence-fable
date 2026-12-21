@@ -164,9 +164,11 @@ function Qualiopi({ className }: { className?: string }) {
 export function KheironLanding({
   offer,
   nowIso,
+  openSessions = [],
 }: {
   offer: Pick<KheironOffer, "phase" | "paymentLink" | "paidCount">;
   nowIso: string;
+  openSessions?: { id: string; label: string }[];
 }) {
   const countdown = useSessionCountdown(nowIso, KHEIRON_START);
   const debutCopy = sessionDebutCopy(countdown);
@@ -271,7 +273,9 @@ export function KheironLanding({
             <h1>Tu te crois drôle&nbsp;?<br /><em>Prouve-le devant Kheiron.</em></h1>
             <p className="lead">4 jours pour écrire, roder et jouer ton propre sketch. Dès le premier jour, tu le joues devant Kheiron, qui te coache en direct. Et tu termines sur la scène d&apos;un café-théâtre parisien, devant un vrai public, filmé en conditions pro.</p>
             <div className="chips">
-              <span className="chip">📅 28–29 nov. & 5–6 déc.</span>
+              {openSessions.length > 0 ? (
+                <span className="chip">📅 28–29 nov. & 5–6 déc.</span>
+              ) : null}
               <span className="chip">🎤 Coaché par Kheiron dès le jour 1</span>
               <span className="chip">🎭 Scène ouverte en café-théâtre</span>
               <span className="chip">🎥 Équipe vidéo pro dédiée</span>
@@ -279,7 +283,13 @@ export function KheironLanding({
             <div className="cta-row">
               <a href="#tarif" className="btn btn-primary">Je me lance →</a>
               <a href="#programme" className="btn btn-ghost">Voir le programme</a>
+              {openSessions.length > 0 ? (
+                <a href="#sessions" className="btn btn-ghost">Voir toutes les sessions</a>
+              ) : null}
             </div>
+            {openSessions.length === 0 ? (
+              <p className="scarcity">Aucune session ouverte pour le moment.</p>
+            ) : null}
             <div className="scarcity-box">
               {soldOut && <span className="scarce-pill">⚡ Complet</span>}
               {debutCopy ? <span className="scarce-pill">⏳ {debutCopy}</span> : null}
@@ -527,6 +537,22 @@ export function KheironLanding({
               </ul>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section id="sessions">
+        <div className="wrap">
+          <span className="eyebrow">Sessions</span>
+          <h2>Toutes les sessions</h2>
+          {openSessions.length === 0 ? (
+            <p className="scarcity">Aucune session ouverte pour le moment.</p>
+          ) : (
+            <ul>
+              {openSessions.map((session) => (
+                <li key={session.id}>{session.label}</li>
+              ))}
+            </ul>
+          )}
         </div>
       </section>
 

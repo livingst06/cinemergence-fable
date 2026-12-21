@@ -14,22 +14,20 @@ export type SalonPostView = {
   createdAt: string;
 };
 
-export const SALON_STAFF_ROLE_LABEL: Record<
-  Exclude<UserRole, "eleve">,
-  string
-> = {
+export const SALON_STAFF_ROLES = ["admin", "formateur", "intervenant"] as const;
+export type SalonStaffRole = (typeof SALON_STAFF_ROLES)[number];
+
+export const SALON_STAFF_ROLE_LABEL: Record<SalonStaffRole, string> = {
   admin: "Admin",
   formateur: "Formateur",
   intervenant: "Intervenant",
 };
 
-export function isSalonStaffRole(
-  role: UserRole,
-): role is Exclude<UserRole, "eleve"> {
-  return role !== "eleve";
+export function isSalonStaffRole(role: UserRole): role is SalonStaffRole {
+  return (SALON_STAFF_ROLES as readonly string[]).includes(role);
 }
 
-export function staffRoleBadgeClass(role: Exclude<UserRole, "eleve">): string {
+export function staffRoleBadgeClass(role: SalonStaffRole): string {
   if (role === "admin") return "bg-amber-400/15 text-amber-300";
   if (role === "formateur") return "bg-convert/15 text-convert-light";
   return "bg-white/10 text-projector-light";

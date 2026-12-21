@@ -7,12 +7,13 @@ import { isAdminEmail } from "@/lib/admin-auth";
 import { getPool } from "@/lib/db";
 import { normalizePayerEmail, normalizePayerPhone } from "@/lib/payer-user";
 import { requireAdmin } from "@/lib/session-profile";
+import { ASSIGNABLE_ROLES } from "@/lib/user-roles";
 
 const userFieldsSchema = z.object({
   name: z.string().trim().max(120).optional().default(""),
   email: z.string().trim().email("E-mail invalide"),
   phone: z.string().trim().max(40).optional().default(""),
-  role: z.enum(["eleve", "formateur", "intervenant"]),
+  role: z.enum(ASSIGNABLE_ROLES),
 });
 
 export type UserFieldsInput = z.infer<typeof userFieldsSchema>;

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { emailMatchesAdminList } from "@/lib/admin-auth";
 import {
   isAssignableRole,
+  resolveSessionRole,
   roleForNewUser,
   syncedRoleForExistingUser,
 } from "@/lib/user-roles";
@@ -37,7 +38,7 @@ describe("rôles admin vs staff", () => {
     expect(roleForNewUser("admin@example.com")).toBe("admin");
   });
 
-  it("ne rétrograde pas un formateur ou un intervenant", () => {
+  it("ne rétrograde pas un formateur, un intervenant ou un ambassadeur", () => {
     process.env.ADMIN_LIST = "admin@example.com";
     expect(syncedRoleForExistingUser("pro@example.com", "formateur")).toBe(
       "formateur",
@@ -46,6 +47,9 @@ describe("rôles admin vs staff", () => {
       "intervenant",
     );
     expect(syncedRoleForExistingUser("pro@example.com", "eleve")).toBe("eleve");
+    expect(syncedRoleForExistingUser("fan@example.com", "ambassadeur")).toBe(
+      "ambassadeur",
+    );
   });
 
   it("promouvoit ou retire admin selon la whitelist", () => {
@@ -54,10 +58,17 @@ describe("rôles admin vs staff", () => {
     expect(syncedRoleForExistingUser("ex@example.com", "admin")).toBe("eleve");
   });
 
-  it("n’accepte que élève / formateur / intervenant comme rôles assignables", () => {
+  it("n’accepte que élève / ambassadeur / formateur / intervenant comme rôles assignables", () => {
     expect(isAssignableRole("eleve")).toBe(true);
+    expect(isAssignableRole("ambassadeur")).toBe(true);
     expect(isAssignableRole("formateur")).toBe(true);
     expect(isAssignableRole("intervenant")).toBe(true);
     expect(isAssignableRole("admin")).toBe(false);
+  });
+
+  it("garde le rôle ambassadeur en session hors ADMIN_LIST", () => {
+    process.env.ADMIN_LIST = "admin@example.com";
+    expect(resolveSessionRole(false, "ambassadeur")).toBe("ambassadeur");
+    expect(resolveSessionRole(false, "eleve")).toBe("eleve");
   });
 });

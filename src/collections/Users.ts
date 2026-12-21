@@ -45,13 +45,14 @@ export const Users: CollectionConfig = {
       required: true,
       admin: {
         description:
-          "Élève par défaut. Formateur / intervenant depuis Les utilisateurs. Admin uniquement via ADMIN_LIST.",
+          "Élève par défaut. Ambassadeur / formateur / intervenant depuis Les utilisateurs. Admin uniquement via ADMIN_LIST.",
       },
       options: [
         { label: "Admin", value: "admin" },
         { label: "Formateur", value: "formateur" },
         { label: "Intervenant", value: "intervenant" },
         { label: "Élève", value: "eleve" },
+        { label: "Ambassadeur", value: "ambassadeur" },
       ],
     },
     {

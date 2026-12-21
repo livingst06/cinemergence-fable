@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils";
 
 const ASSIGNABLE_LABEL: Record<AssignableRole, string> = {
   eleve: "Élève",
+  ambassadeur: "Ambassadeur",
   formateur: "Formateur",
   intervenant: "Intervenant",
 };
@@ -30,11 +31,18 @@ type LesUtilisateursAdminProps = {
   users: AdminUserRow[];
 };
 
-type UserFilter = "tous" | "eleve" | "intervenant" | "formateur" | "admin";
+type UserFilter =
+  | "tous"
+  | "eleve"
+  | "ambassadeur"
+  | "intervenant"
+  | "formateur"
+  | "admin";
 
 const FILTERS: { id: UserFilter; label: string }[] = [
   { id: "tous", label: "Tous" },
   { id: "eleve", label: "Les élèves" },
+  { id: "ambassadeur", label: "Les ambassadeurs" },
   { id: "intervenant", label: "Les intervenants" },
   { id: "formateur", label: "Les formateurs" },
   { id: "admin", label: "Les admin" },
@@ -54,6 +62,7 @@ const TOUS_GROUPS: { id: Exclude<UserFilter, "tous">; label: string }[] = [
   { id: "formateur", label: "Les formateurs" },
   { id: "intervenant", label: "Les intervenants" },
   { id: "admin", label: "Les admin" },
+  { id: "ambassadeur", label: "Les ambassadeurs" },
   { id: "eleve", label: "Les élèves" },
 ];
 
@@ -62,8 +71,8 @@ function roleBadge(user: AdminUserRow): { label: string; className: string } {
     return { label: SALON_STAFF_ROLE_LABEL.admin, className: staffRoleBadgeClass("admin") };
   }
   const role = user.assignableRole;
-  if (role === "eleve") {
-    return { label: ASSIGNABLE_LABEL.eleve, className: "bg-white/10 text-cream/80" };
+  if (role === "eleve" || role === "ambassadeur") {
+    return { label: ASSIGNABLE_LABEL[role], className: "bg-white/10 text-cream/80" };
   }
   return { label: ASSIGNABLE_LABEL[role], className: staffRoleBadgeClass(role) };
 }

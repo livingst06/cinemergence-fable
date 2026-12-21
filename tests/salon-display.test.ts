@@ -31,9 +31,11 @@ describe("splitPersonName", () => {
 });
 
 describe("salon author role", () => {
-  it("ne badge pas les élèves", () => {
+  it("ne badge pas les élèves ni les ambassadeurs", () => {
     expect(isSalonStaffRole("eleve")).toBe(false);
+    expect(isSalonStaffRole("ambassadeur")).toBe(false);
     expect(salonAuthorRole("inconnu")).toBe("eleve");
+    expect(salonAuthorRole("ambassadeur")).toBe("ambassadeur");
   });
 
   it("labellise le staff", () => {

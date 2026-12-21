@@ -11,6 +11,7 @@ const ROLE_ENUM_VALUES: readonly UserRole[] = [
   "formateur",
   "intervenant",
   "eleve",
+  "ambassadeur",
 ];
 
 async function addEnumValue(
@@ -42,7 +43,7 @@ export async function ensureUsersRoleEnum(payload: Payload): Promise<void> {
 
 /**
  * Aligne uniquement le flag admin sur `ADMIN_LIST`.
- * Ne touche pas aux rôles formateur / intervenant / élève.
+ * Ne touche pas aux rôles formateur / intervenant / ambassadeur / élève.
  */
 export async function ensureUserRoles(payload: Payload): Promise<string | null> {
   await ensureUsersRoleEnum(payload);

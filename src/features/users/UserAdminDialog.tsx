@@ -18,6 +18,7 @@ const fieldClass =
 
 const ROLE_LABEL: Record<AssignableRole, string> = {
   eleve: "Élève",
+  ambassadeur: "Ambassadeur",
   formateur: "Formateur",
   intervenant: "Intervenant",
 };

@@ -1,7 +1,18 @@
-export const USER_ROLES = ["admin", "formateur", "intervenant", "eleve"] as const;
+export const USER_ROLES = [
+  "admin",
+  "formateur",
+  "intervenant",
+  "eleve",
+  "ambassadeur",
+] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 
-export const ASSIGNABLE_ROLES = ["eleve", "formateur", "intervenant"] as const;
+export const ASSIGNABLE_ROLES = [
+  "eleve",
+  "ambassadeur",
+  "formateur",
+  "intervenant",
+] as const;
 export type AssignableRole = (typeof ASSIGNABLE_ROLES)[number];
 
 function normalizeEmail(email: string): string {
@@ -83,7 +94,7 @@ export function roleForEmails(
 
 /**
  * Sync d’un compte existant : n’aligne que le flag admin.
- * formateur / intervenant / élève restent tels quels.
+ * formateur / intervenant / ambassadeur / élève restent tels quels.
  */
 export function syncedRoleForExistingUser(
   email: string | null | undefined,

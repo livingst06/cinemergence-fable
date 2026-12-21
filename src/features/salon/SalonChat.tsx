@@ -14,6 +14,7 @@ import {
   SALON_POST_MAX_LENGTH,
   SALON_STAFF_ROLE_LABEL,
   type SalonPostView,
+  type SalonStaffRole,
 } from "@/lib/salon-constants";
 import { cn } from "@/lib/utils";
 import type { UserRole } from "@/lib/user-roles";
@@ -66,7 +67,7 @@ function roleNameClass(role: UserRole): string {
   return "text-convert-light";
 }
 
-function roleBadgeClass(role: Exclude<UserRole, "eleve">): string {
+function roleBadgeClass(role: SalonStaffRole): string {
   if (role === "admin") return "bg-amber-400/15 text-amber-300";
   if (role === "formateur") return "bg-convert/15 text-convert-light";
   return "bg-white/10 text-projector-light";

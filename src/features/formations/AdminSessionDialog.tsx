@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
+import { FrenchDateInput } from "@/components/ui/FrenchDateInput";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -177,6 +178,10 @@ export function AdminSessionDialog({
       toast.error("Choisissez une formation");
       return;
     }
+    if (!dateDebut || !dateFin) {
+      toast.error("Indiquez les dates au format jj/mm/aaaa");
+      return;
+    }
     if (!selectedFormation?.tarifEuros) {
       toast.error(
         "Cette formation n’a pas de tarif. Fixez-le sur la fiche formation avant de créer une session.",
@@ -280,23 +285,21 @@ export function AdminSessionDialog({
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="s-debut">Date de début</Label>
-              <Input
+              <FrenchDateInput
                 id="s-debut"
-                type="date"
                 className={fieldClass}
                 value={dateDebut}
-                onChange={(e) => setDateDebut(e.target.value)}
+                onChange={setDateDebut}
                 required
               />
             </div>
             <div className="space-y-2">
               <Label htmlFor="s-fin">Date de fin</Label>
-              <Input
+              <FrenchDateInput
                 id="s-fin"
-                type="date"
                 className={fieldClass}
                 value={dateFin}
-                onChange={(e) => setDateFin(e.target.value)}
+                onChange={setDateFin}
                 required
               />
             </div>

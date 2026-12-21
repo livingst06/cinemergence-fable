@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { FrenchDateTimeInput } from "@/components/ui/FrenchDateInput";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createHorsProcessPaiementAction } from "@/features/inscriptions/hors-process-actions";
@@ -130,12 +131,11 @@ export function HorsProcessPaiementDialog({
           </div>
           <div className="space-y-2">
             <Label htmlFor="hors-date">Date et heure</Label>
-            <Input
+            <FrenchDateTimeInput
               id="hors-date"
-              type="datetime-local"
               className={fieldClass}
               value={paidAt}
-              onChange={(event) => setPaidAt(event.target.value)}
+              onChange={setPaidAt}
             />
           </div>
           <div className="space-y-2">

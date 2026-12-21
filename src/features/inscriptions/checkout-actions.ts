@@ -10,6 +10,7 @@ import {
   findInscriptionById,
 } from "@/lib/checkout-records";
 import { ensurePayloadUserForClerk } from "@/lib/ensure-payload-user";
+import { formatFrenchDate } from "@/lib/french-date";
 import { HOLD_TTL_MINUTES, formatFormationSessionLabel } from "@/lib/inscription-status";
 import {
   enforceCapacityKeepOldest,
@@ -258,7 +259,8 @@ async function createEmbeddedSessionForHold(args: {
   const sessionLabel =
     formatFormationSessionLabel(args.dateDebut, args.dateFin, {
       month: "long",
-    }) ?? `Session ${args.dateDebut.slice(0, 10)} → ${args.dateFin.slice(0, 10)}`;
+    }) ??
+    `Session ${formatFrenchDate(args.dateDebut)} → ${formatFrenchDate(args.dateFin)}`;
 
   const description = sessionLabel;
 

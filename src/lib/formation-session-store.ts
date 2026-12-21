@@ -2,7 +2,11 @@ import "server-only";
 
 import { listHorsProcessForSessions } from "@/lib/paiements-hors-process";
 import { listPaiementsForSessions } from "@/lib/paiements";
-import type { FormationOption, SessionStaffOption } from "@/lib/admin-session-types";
+import type {
+  AdminSessionGroup,
+  FormationOption,
+  SessionStaffOption,
+} from "@/lib/admin-session-types";
 import { getPayloadClient } from "@/lib/payload";
 
 export type FormationSessionWrite = {
@@ -22,6 +26,11 @@ function toRelationIds(ids: Array<string | number>): Array<number | string> {
     const n = Number(id);
     return Number.isInteger(n) ? n : id;
   });
+}
+
+function relationIds(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.map((item) => relationId(item));
 }
 
 function relationId(value: unknown): string {
@@ -101,6 +110,63 @@ export async function readFormationSessionForUpdate(sessionId: number | string):
     enrolledCount,
     lockedFormationId,
     formationSlug: formation.slug ? String(formation.slug) : null,
+  };
+}
+
+/** Données du formulaire d’édition, sans la liste nominative des élèves. */
+export async function readFormationSessionEditor(
+  sessionId: number | string,
+): Promise<AdminSessionGroup> {
+  const payload = await getPayloadClient();
+  const existing = await payload.findByID({
+    collection: "formation-sessions",
+    id: sessionId,
+    depth: 0,
+    overrideAccess: true,
+  });
+  const formationId = relationId(existing.formation);
+  const formation = await payload.findByID({
+    collection: "formations",
+    id: formationId,
+    depth: 0,
+    overrideAccess: true,
+  });
+  const enrolledCount = await countEnrolledForSession(sessionId);
+  return {
+    sessionId: existing.id,
+    formationId,
+    label: existing.label ? String(existing.label) : null,
+    formationTitre: String(formation.titre ?? formation.slug ?? ""),
+    formationSlug: formation.slug ? String(formation.slug) : "",
+    dateDebut: String(existing.dateDebut),
+    dateFin: String(existing.dateFin),
+    placesOffertes:
+      typeof existing.placesOffertes === "number" ? existing.placesOffertes : 0,
+    tarifEuros:
+      typeof formation.tarifEuros === "number" && formation.tarifEuros > 0
+        ? formation.tarifEuros
+        : null,
+    active: existing.active !== false,
+    trainees: Array.from({ length: enrolledCount }, (_, index) => ({
+      id: `seat-${index}`,
+      userName: "",
+      userEmail: "",
+      avatarKey: null,
+      status: "payee",
+      amountEuros: null,
+    })),
+    formateurs: relationIds(existing.formateurs).map((id) => ({
+      id,
+      nom: "",
+      email: null,
+      photoUrl: null,
+    })),
+    intervenants: relationIds(existing.intervenants).map((id) => ({
+      id,
+      nom: "",
+      email: null,
+      photoUrl: null,
+    })),
   };
 }
 

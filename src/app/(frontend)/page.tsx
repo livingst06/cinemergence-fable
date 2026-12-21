@@ -119,13 +119,10 @@ export default async function HomePage() {
               ))}
             </ul>
             <div className="mt-8 flex w-full animate-fade-up-delay-2 flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center">
-              <ButtonLink href="/contact" size="lg" className="btn-cta min-h-12 w-full px-8 sm:w-auto sm:px-10">
-                Je réserve ma place
-              </ButtonLink>
               <ButtonLink
                 href="/formations"
                 size="lg"
-                className="btn-outline-warm min-h-12 w-full rounded-none px-8 sm:w-auto sm:px-10"
+                className="btn-cta min-h-12 w-full px-8 sm:w-auto sm:px-10"
               >
                 Voir les formations
               </ButtonLink>

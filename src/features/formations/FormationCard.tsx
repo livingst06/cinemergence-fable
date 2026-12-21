@@ -3,8 +3,12 @@ import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
 import { MediaFrame } from "@/components/ui/MediaFrame";
-import { FormationCardSessionsBanner } from "@/features/formations/FormationCardSessionsBanner";
+import {
+  FormationCardSessionsBanner,
+  type SessionListAdmin,
+} from "@/features/formations/FormationCardSessionsBanner";
 import type { FormationData } from "@/lib/formation-types";
+import type { CatalogSessionDate } from "@/lib/catalog-session-dates";
 import {
   formationDureeCardLabel,
   formationLivrableLabel,
@@ -19,6 +23,9 @@ import { cn } from "@/lib/utils";
 
 type FormationCardProps = {
   formation: FormationData;
+  sessionDates?: CatalogSessionDate[];
+  /** Présent seulement quand le mode admin est activé. */
+  sessionAdmin?: SessionListAdmin;
   /** Conservé pour compat — toutes les cards ont désormais le même format. */
   featured?: boolean;
   priority?: boolean;
@@ -28,13 +35,14 @@ type FormationCardProps = {
 
 export function FormationCard({
   formation,
+  sessionDates = [],
+  sessionAdmin,
   priority = false,
   actions,
   className,
 }: FormationCardProps & { className?: string }) {
   const coverSrc = resolveFormationCoverUrl(formation.slug, formation.coverImageUrl);
   const href = formationPath(formation.slug);
-  const sessionsHref = `${href}#sessions`;
   const dureeLabel = formationDureeCardLabel(formation);
 
   return (
@@ -101,7 +109,7 @@ export function FormationCard({
         </div>
       </Link>
 
-      <FormationCardSessionsBanner href={sessionsHref} />
+      <FormationCardSessionsBanner dates={sessionDates} admin={sessionAdmin} />
     </article>
   );
 }

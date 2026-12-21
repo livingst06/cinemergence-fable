@@ -97,7 +97,12 @@ export function parseEurosFromTarifLabel(tarif: string | null | undefined): numb
 }
 
 export function formatEurosLabel(euros: number): string {
-  return `${euros.toLocaleString("fr-FR")} €`;
+  const cents = Math.round(euros * 100);
+  const hasCents = cents % 100 !== 0;
+  return `${(cents / 100).toLocaleString("fr-FR", {
+    minimumFractionDigits: hasCents ? 2 : 0,
+    maximumFractionDigits: 2,
+  })} €`;
 }
 
 export function formatFormationDate(iso: string | undefined): string | null {

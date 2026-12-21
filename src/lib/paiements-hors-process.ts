@@ -48,7 +48,7 @@ function mapRow(row: HorsProcessRow): HorsProcessPaiement {
     id: row.id,
     payerName: row.payer_name,
     payerEmail: row.payer_email,
-    amountEuros: Math.round(Number(row.amount_cents) / 100),
+    amountEuros: Number(row.amount_cents) / 100,
     paidAt: iso(row.paid_at) ?? new Date(0).toISOString(),
     formationSlug: row.formation_slug,
     formationTitre: row.formation_titre,

@@ -8,15 +8,41 @@ import { useAdminUi } from "@/features/admin/AdminUiContext";
 import { AdminAddFormationCard } from "@/features/formations/AdminAddFormationCard";
 import { AdminDeleteConfirmDialog } from "@/features/formations/AdminDeleteConfirmDialog";
 import { AdminFormationDialog } from "@/features/formations/AdminFormationDialog";
+import { AdminSessionDialog } from "@/features/formations/AdminSessionDialog";
 import { FormationCard } from "@/features/formations/FormationCard";
 import { FormationCardAdmin } from "@/features/formations/FormationCardAdmin";
+import type { SessionListAdmin } from "@/features/formations/FormationCardSessionsBanner";
 import { deleteFormationAction } from "@/features/formations/admin-actions";
+import {
+  deleteFormationSession,
+  listStaffUsersForSessionSelect,
+  readSessionEditorGroup,
+} from "@/features/formations/session-actions";
+import type { AdminSessionGroup, FormationOption, SessionStaffOption } from "@/lib/admin-session-types";
+import type { CatalogSessionDate } from "@/lib/catalog-session-dates";
 import type { FormationData } from "@/lib/defaults";
 import { cn } from "@/lib/utils";
 
 type FormationsCatalogProps = {
   formations: FormationData[];
+  sessionDates: Record<string, CatalogSessionDate[]>;
 };
+
+type SessionEditorState = {
+  formations: FormationOption[];
+  editing: AdminSessionGroup | null;
+};
+
+function formationOption(formation: FormationData): FormationOption | null {
+  if (formation.id == null) return null;
+  return {
+    id: formation.id,
+    titre: formation.titre,
+    slug: formation.slug,
+    tarifEuros: typeof formation.tarifEuros === "number" ? formation.tarifEuros : null,
+    tarif: formation.tarif ?? null,
+  };
+}
 
 type AudienceFilter = "tous" | "intermittent" | "entreprise";
 
@@ -26,7 +52,7 @@ const audienceLabels: Record<AudienceFilter, string> = {
   entreprise: "Entreprise",
 };
 
-export function FormationsCatalog({ formations }: FormationsCatalogProps) {
+export function FormationsCatalog({ formations, sessionDates }: FormationsCatalogProps) {
   const { isAdminMode } = useAdminUi();
   const router = useRouter();
   const poles = useMemo(() => {
@@ -42,6 +68,10 @@ export function FormationsCatalog({ formations }: FormationsCatalogProps) {
   const [editing, setEditing] = useState<FormationData | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<FormationData | null>(null);
   const [deletePending, startDelete] = useTransition();
+  const [staffUsers, setStaffUsers] = useState<SessionStaffOption[]>([]);
+  const [sessionEditor, setSessionEditor] = useState<SessionEditorState | null>(null);
+  const [sessionDelete, setSessionDelete] = useState<{ id: string; label: string } | null>(null);
+  const [sessionDeletePending, startSessionDelete] = useTransition();
 
   const availableAudiences = useMemo(() => {
     const present = new Set(formations.map((f) => f.audience));
@@ -66,6 +96,73 @@ export function FormationsCatalog({ formations }: FormationsCatalogProps) {
   const ordered = [...featured, ...others];
 
   const refresh = () => router.refresh();
+
+  const ensureStaff = async () => {
+    if (staffUsers.length > 0) return staffUsers;
+    const list = await listStaffUsersForSessionSelect();
+    setStaffUsers(list);
+    return list;
+  };
+
+  const openSessionCreate = async (formation: FormationData) => {
+    const option = formationOption(formation);
+    if (!option) {
+      toast.error("Cette formation n’a pas d’ID CMS.");
+      return;
+    }
+    await ensureStaff();
+    setSessionEditor({ formations: [option], editing: null });
+  };
+
+  const openSessionEdit = async (sessionId: string) => {
+    await ensureStaff();
+    const result = await readSessionEditorGroup(sessionId);
+    if (!result.ok) {
+      toast.error(result.error);
+      return;
+    }
+    const session = result.session;
+    setSessionEditor({
+      formations: [
+        {
+          id: session.formationId,
+          titre: session.formationTitre,
+          slug: session.formationSlug,
+          tarifEuros: session.tarifEuros,
+          tarif: null,
+        },
+      ],
+      editing: session,
+    });
+  };
+
+  const sessionAdminFor = (formation: FormationData): SessionListAdmin | undefined => {
+    if (!isAdminMode || formation.id == null) return undefined;
+    return {
+      onCreate: () => {
+        void openSessionCreate(formation);
+      },
+      onEdit: (sessionId) => {
+        void openSessionEdit(sessionId);
+      },
+      onDelete: (sessionId, label) => setSessionDelete({ id: sessionId, label }),
+    };
+  };
+
+  const confirmSessionDelete = () => {
+    if (!sessionDelete) return;
+    const id = sessionDelete.id;
+    startSessionDelete(async () => {
+      const result = await deleteFormationSession(id);
+      if (!result.ok) {
+        toast.error(result.error);
+        return;
+      }
+      toast.success(result.message);
+      setSessionDelete(null);
+      refresh();
+    });
+  };
 
   const confirmDelete = () => {
     if (!deleteTarget?.id) {
@@ -137,6 +234,8 @@ export function FormationsCatalog({ formations }: FormationsCatalogProps) {
               <FormationCardAdmin
                 key={f.slug}
                 formation={f}
+                sessionDates={f.id != null ? sessionDates[String(f.id)] : undefined}
+                sessionAdmin={sessionAdminFor(f)}
                 priority={index < 3}
                 onEdit={() => {
                   if (f.id == null) {
@@ -149,7 +248,12 @@ export function FormationsCatalog({ formations }: FormationsCatalogProps) {
                 onDelete={() => setDeleteTarget(f)}
               />
             ) : (
-              <FormationCard key={f.slug} formation={f} priority={index < 3} />
+              <FormationCard
+                key={f.slug}
+                formation={f}
+                sessionDates={f.id != null ? sessionDates[String(f.id)] : undefined}
+                priority={index < 3}
+              />
             ),
           )}
           {isAdminMode && (
@@ -183,6 +287,25 @@ export function FormationsCatalog({ formations }: FormationsCatalogProps) {
         pending={deletePending}
         onCancel={() => setDeleteTarget(null)}
         onConfirm={confirmDelete}
+      />
+
+      {sessionEditor ? (
+        <AdminSessionDialog
+          open
+          formations={sessionEditor.formations}
+          staffUsers={staffUsers}
+          editing={sessionEditor.editing}
+          onClose={() => setSessionEditor(null)}
+        />
+      ) : null}
+
+      <AdminDeleteConfirmDialog
+        open={Boolean(sessionDelete)}
+        title={sessionDelete?.label ?? ""}
+        entityLabel="session"
+        pending={sessionDeletePending}
+        onCancel={() => setSessionDelete(null)}
+        onConfirm={confirmSessionDelete}
       />
     </div>
   );

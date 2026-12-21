@@ -3,10 +3,13 @@ import "server-only";
 import type { Where } from "payload";
 
 import {
+  formatFormationSessionRange,
   HOLD_TTL_MINUTES,
   PLACE_TAKING_STATUSES,
   parseEurosFromTarifLabel,
 } from "@/lib/inscription-status";
+import type { CatalogSessionDate } from "@/lib/catalog-session-dates";
+import { isOpenFormationSession } from "@/lib/open-formation-sessions";
 import {
   listPaiementsForSessions,
   paiementMatchesUser,
@@ -445,6 +448,47 @@ export type NextSessionSummary = {
   placesRestantes: number | null;
   sessionCount: number;
 };
+
+function relationId(value: unknown): string | null {
+  if (typeof value === "number" || typeof value === "string") return String(value);
+  if (value && typeof value === "object" && "id" in value) {
+    const id = (value as { id?: unknown }).id;
+    if (typeof id === "number" || typeof id === "string") return String(id);
+  }
+  return null;
+}
+
+/** Dates des sessions, par formation, pour le survol des cartes. */
+export async function listCatalogSessionDates(): Promise<Record<string, CatalogSessionDate[]>> {
+  const payload = await getPayloadClient();
+  const result = await payload.find({
+    collection: "formation-sessions",
+    sort: "dateDebut",
+    limit: 500,
+    depth: 0,
+    overrideAccess: true,
+  });
+  const map: Record<string, CatalogSessionDate[]> = {};
+  for (const doc of result.docs) {
+    const formationId = relationId(doc.formation);
+    const dateDebut = doc.dateDebut ? String(doc.dateDebut) : "";
+    const dateFin = doc.dateFin ? String(doc.dateFin) : "";
+    if (!formationId || !dateDebut || !dateFin) continue;
+    const range = formatFormationSessionRange(dateDebut, dateFin, {
+      month: "long",
+      capitalize: false,
+    });
+    if (!range) continue;
+    const list = map[formationId] ?? [];
+    list.push({
+      id: String(doc.id),
+      label: range.replace(/^du\s+/i, ""),
+      open: isOpenFormationSession({ active: doc.active !== false, dateFin }),
+    });
+    map[formationId] = list;
+  }
+  return map;
+}
 
 /** Prochaine session active + places, pour les cards catalogue. */
 export async function getNextSessionMap(

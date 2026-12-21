@@ -3,12 +3,17 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-import type { FormationOption, SessionStaffOption } from "@/lib/admin-session-types";
+import type {
+  AdminSessionGroup,
+  FormationOption,
+  SessionStaffOption,
+} from "@/lib/admin-session-types";
 import {
   createFormationSessionRecord,
   deleteFormationSessionRecord,
   listFormationOptions,
   listSessionStaffOptions,
+  readFormationSessionEditor,
   readFormationSessionForUpdate,
   updateFormationSessionRecord,
 } from "@/lib/formation-session-store";
@@ -143,6 +148,19 @@ export async function deleteFormationSession(
   } catch (error) {
     console.error("[deleteFormationSession]", error);
     return { ok: false, error: "Suppression de session impossible" };
+  }
+}
+
+export async function readSessionEditorGroup(
+  sessionId: number | string,
+): Promise<{ ok: true; session: AdminSessionGroup } | { ok: false; error: string }> {
+  const auth = await requireAdmin();
+  if (!auth.ok) return { ok: false, error: auth.error };
+  try {
+    return { ok: true, session: await readFormationSessionEditor(sessionId) };
+  } catch (error) {
+    console.error("[readSessionEditorGroup]", error);
+    return { ok: false, error: "Session introuvable" };
   }
 }
 

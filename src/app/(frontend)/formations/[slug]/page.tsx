@@ -6,7 +6,6 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { ButtonLink } from "@/components/ui/ButtonLink";
 import { SectionHeader } from "@/components/ui/Section";
 import {
   FormationLabeledGrid,
@@ -27,8 +26,6 @@ import {
 } from "@/lib/data";
 import { canonicalFormationSlug, formationPath } from "@/lib/defaults";
 import { splitDuree } from "@/lib/formation-format";
-import { formatFormationSessionLabel } from "@/lib/inscription-status";
-import { openFormationSessions } from "@/lib/open-formation-sessions";
 import { ensurePayloadUserForClerk } from "@/lib/ensure-payload-user";
 import {
   listSessionsForFormation,
@@ -110,16 +107,6 @@ export default async function FormationDetailPage({ params }: Props) {
     }
   }
 
-  const activeSessions = openFormationSessions(sessions);
-  const nextSession = activeSessions.find(
-    (s) => s.placesRestantes == null || s.placesRestantes > 0,
-  ) ?? activeSessions[0];
-  const nextSessionLabel = nextSession
-    ? formatFormationSessionLabel(nextSession.dateDebut, nextSession.dateFin, {
-        month: "long",
-      })
-    : null;
-
   const livrables =
     formation.livrables && formation.livrables.length > 0
       ? formation.livrables
@@ -178,39 +165,16 @@ export default async function FormationDetailPage({ params }: Props) {
             )}
           </div>
 
-          <div className="mt-8 flex w-full max-w-2xl flex-col items-start gap-3">
-            {activeSessions.length > 0 ? (
-              <>
-                {nextSessionLabel ? (
-                  <p className="text-sm text-muted-text">
-                    Prochaine session :{" "}
-                    <span className="font-medium text-cream">{nextSessionLabel}</span>
-                    {activeSessions.length > 1
-                      ? ` · ${activeSessions.length} sessions`
-                      : null}
-                  </p>
-                ) : null}
-                <ButtonLink
-                  href="#sessions"
-                  size="lg"
-                  className="btn-convert min-w-[14rem] px-8"
-                >
-                  Voir toutes les sessions
-                </ButtonLink>
-              </>
-            ) : (
-              <p className="text-sm text-muted-text">
-                Aucune session ouverte pour le moment.
-              </p>
-            )}
-            <ButtonLink
-              href={`/contact?formation=${formation.slug}&type=inscription`}
-              variant="link"
-              size="sm"
-              className="h-auto px-0 text-sm font-medium text-muted-text hover:text-or-light"
-            >
-              Je pose une question
-            </ButtonLink>
+          <div className="mt-8">
+            <FormationSessionsSection
+              formationId={formation.id}
+              formationSlug={formation.slug}
+              formationTitre={formation.titre}
+              tarifEuros={formation.tarifEuros}
+              tarif={formation.tarif}
+              paymentEnabled={paymentEnabled}
+              sessions={sessions}
+            />
           </div>
         </header>
 
@@ -475,8 +439,11 @@ export default async function FormationDetailPage({ params }: Props) {
         )}
 
         <FormationSessionsSection
+          formationId={formation.id}
           formationSlug={formation.slug}
           formationTitre={formation.titre}
+          tarifEuros={formation.tarifEuros}
+          tarif={formation.tarif}
           paymentEnabled={paymentEnabled}
           sessions={sessions}
         />

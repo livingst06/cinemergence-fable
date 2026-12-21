@@ -1,11 +1,15 @@
 "use client";
 
-import { FormationCard } from "@/features/formations/FormationCard";
 import { AdminMutationButtons } from "@/features/admin/AdminMutationButtons";
+import { FormationCard } from "@/features/formations/FormationCard";
+import type { SessionListAdmin } from "@/features/formations/FormationCardSessionsBanner";
 import type { FormationData } from "@/lib/defaults";
+import type { CatalogSessionDate } from "@/lib/catalog-session-dates";
 
 type FormationCardAdminProps = {
   formation: FormationData;
+  sessionDates?: CatalogSessionDate[];
+  sessionAdmin?: SessionListAdmin;
   priority?: boolean;
   onEdit: () => void;
   onDelete: () => void;
@@ -13,6 +17,8 @@ type FormationCardAdminProps = {
 
 export function FormationCardAdmin({
   formation,
+  sessionDates,
+  sessionAdmin,
   priority,
   onEdit,
   onDelete,
@@ -20,6 +26,8 @@ export function FormationCardAdmin({
   return (
     <FormationCard
       formation={formation}
+      sessionDates={sessionDates}
+      sessionAdmin={sessionAdmin}
       priority={priority}
       actions={
         <AdminMutationButtons

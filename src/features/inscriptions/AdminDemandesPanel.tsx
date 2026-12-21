@@ -164,9 +164,7 @@ function SessionElevesSection({ trainees }: { trainees: AdminSessionTrainee[] })
                   {label}
                 </span>
                 <span className="text-sm tabular-nums text-muted-text">
-                  {trainee.amountEuros != null
-                    ? `${trainee.amountEuros.toLocaleString("fr-FR")} €`
-                    : "—"}
+                  {trainee.amountEuros != null ? formatEurosLabel(trainee.amountEuros) : "—"}
                 </span>
               </li>
             );

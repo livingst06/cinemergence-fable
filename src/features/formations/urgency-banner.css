@@ -1,0 +1,54 @@
+.urgency-banner {
+  background: var(--convert);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.urgency-banner-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-height: 38px;
+  padding: 6px 20px;
+  text-align: center;
+}
+
+.urgency-banner b {
+  font-weight: 800;
+}
+
+.urgency-banner a {
+  color: #fff;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.urgency-banner-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+  display: inline-block;
+  animation: urgency-banner-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes urgency-banner-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@media (max-width: 640px) {
+  .urgency-banner {
+    font-size: 12px;
+  }
+}

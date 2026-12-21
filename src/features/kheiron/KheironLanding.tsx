@@ -16,6 +16,8 @@ import {
 import { temoignageVideoCopy, temoignageVideos } from "@/features/temoignages-video/videos";
 import { ManageCookiesButton } from "@/components/ManageCookiesButton";
 import { KlarnaPayIn3Notice } from "@/features/kheiron/KlarnaPayIn3Notice";
+import { UrgencyBanner, useSessionCountdown } from "@/features/formations/UrgencyBanner";
+import { sessionDebutCopy } from "@/lib/session-countdown";
 import {
   KHEIRON_ITEM_ID,
   KHEIRON_ITEM_NAME,
@@ -103,25 +105,8 @@ function writeStore(key: string, value: unknown, storage: Storage = localStorage
   }
 }
 
-function useCountdown() {
-  const [short, setShort] = useState("quelques jours");
-  const [clock, setClock] = useState({ j: "--", h: "--", m: "--" });
-
-  useEffect(() => {
-    const start = new Date(KHEIRON_START).getTime();
-    const pad = (n: number) => String(n).padStart(2, "0");
-    const tick = () => {
-      const ms = Math.max(0, start - Date.now());
-      const j = Math.floor(ms / 864e5);
-      setClock({ j: String(j), h: pad(Math.floor(ms / 36e5) % 24), m: pad(Math.floor(ms / 6e4) % 60) });
-      setShort(j > 0 ? `J-${j}` : "aujourd'hui");
-    };
-    tick();
-    const id = window.setInterval(tick, 30000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  return { short, clock };
+function padClock(n: number) {
+  return String(n).padStart(2, "0");
 }
 
 function MicIcon() {
@@ -178,10 +163,18 @@ function Qualiopi({ className }: { className?: string }) {
 
 export function KheironLanding({
   offer,
+  nowIso,
 }: {
   offer: Pick<KheironOffer, "phase" | "paymentLink" | "paidCount">;
+  nowIso: string;
 }) {
-  const { short, clock } = useCountdown();
+  const countdown = useSessionCountdown(nowIso, KHEIRON_START);
+  const debutCopy = sessionDebutCopy(countdown);
+  const clock = {
+    j: String(countdown.days),
+    h: padClock(countdown.hours),
+    m: padClock(countdown.minutes),
+  };
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -254,17 +247,15 @@ export function KheironLanding({
   return (
     <div className="kheiron" id="top">
       <header className="topbar">
-        <div className="urgency">
-          <div className="wrap">
-            <span className="dot" aria-hidden="true" />
-            <span>
-              <b>Session unique</b>
-              {soldOut ? " · Complet" : null} · Début dans <b>{short}</b>
-              <span className="u-more"> · Aucune autre date prévue avec Kheiron</span>
-            </span>
-            <a href="#tarif">Je me lance</a>
-          </div>
-        </div>
+        <UrgencyBanner
+          nowIso={nowIso}
+          startIso={KHEIRON_START}
+          lead="Session unique"
+          extra="Aucune autre date prévue avec Kheiron"
+          soldOut={soldOut}
+          ctaHref="#tarif"
+          ctaLabel="Je me lance"
+        />
         <div className="wrap">
           <a href="/" className="logo" aria-label="Cinémergence, accueil du site">
             <img decoding="async" src={img("logo-cinemergence.png")} alt="Cinémergence" width={455} height={160} />
@@ -291,7 +282,7 @@ export function KheironLanding({
             </div>
             <div className="scarcity-box">
               {soldOut && <span className="scarce-pill">⚡ Complet</span>}
-              <span className="scarce-pill">⏳ Début dans {short}</span>
+              {debutCopy ? <span className="scarce-pill">⏳ {debutCopy}</span> : null}
             </div>
             <div className="trust-row">
               <span><b>Organisme certifié Qualiopi</b>NDA 117 888 658 78 · DREETS Île-de-France</span>
@@ -546,12 +537,16 @@ export function KheironLanding({
             <h2>Ta place pour les 4 jours</h2>
           </div>
           <div className="price-box">
-            <span className="cd-label">Début du stage dans</span>
-            <div className="countdown">
-              <div><b>{clock.j}</b><span>jours</span></div>
-              <div><b>{clock.h}</b><span>heures</span></div>
-              <div><b>{clock.m}</b><span>min</span></div>
-            </div>
+            {countdown.started ? null : (
+              <>
+                <span className="cd-label">Début du stage dans</span>
+                <div className="countdown">
+                  <div><b>{clock.j}</b><span>jours</span></div>
+                  <div><b>{clock.h}</b><span>heures</span></div>
+                  <div><b>{clock.m}</b><span>min</span></div>
+                </div>
+              </>
+            )}
             <p className="price">
               <span className="price-figure">{price.once}</span>
             </p>
@@ -681,7 +676,18 @@ export function KheironLanding({
       </footer>
 
       <div className="sticky">
-        <small>Masterclass avec Kheiron<br /><b>{short}{soldOut ? " · Complet" : ""}</b></small>
+        <small>
+          Masterclass avec Kheiron
+          {countdown.short || soldOut ? (
+            <>
+              <br />
+              <b>
+                {countdown.short}
+                {soldOut ? `${countdown.short ? " · " : ""}Complet` : ""}
+              </b>
+            </>
+          ) : null}
+        </small>
         <a href="#tarif" className="btn btn-primary btn-alive">Je me lance</a>
       </div>
     </div>

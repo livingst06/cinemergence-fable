@@ -7,10 +7,15 @@ import { kheironOfferFromStripeCount, type KheironOfferPhase } from "@/lib/kheir
 
 const phases: KheironOfferPhase[] = ["early", "standard", "extra", "full"];
 
-function landing(phase: KheironOfferPhase, paidCount = phase === "early" ? 4 : 5) {
+function landing(
+  phase: KheironOfferPhase,
+  paidCount = phase === "early" ? 4 : 5,
+  nowIso = "2026-11-01T09:00:00+01:00",
+) {
   return renderToStaticMarkup(
     createElement(KheironLanding, {
       offer: { phase, paymentLink: "https://buy.stripe.com/test", paidCount },
+      nowIso,
     }),
   );
 }

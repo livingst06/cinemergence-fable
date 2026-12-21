@@ -36,6 +36,7 @@ export default async function KheironPage() {
         paymentLink: offer.paymentLink,
         paidCount: offer.paidCount,
       }}
+      nowIso={new Date().toISOString()}
     />
   );
 }

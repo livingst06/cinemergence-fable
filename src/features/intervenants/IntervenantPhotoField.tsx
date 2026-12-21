@@ -51,8 +51,7 @@ export function IntervenantPhotoField({
     <div className="space-y-3">
       <Label>Photo</Label>
       <p className="text-xs text-muted-text">
-        Glisse-dépose ou clique pour ajouter un portrait (stocké dans le bucket
-        Supabase). Une seule photo.
+        Glisse-dépose ou clique pour ajouter un portrait. Une seule photo.
       </p>
 
       {photo ? (
